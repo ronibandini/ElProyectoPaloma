@@ -1,0 +1,7 @@
+flask>=3.0
+numpy>=1.26
+opencv-python>=4.9
+pyserial>=3.5
+torch
+torchvision
+ultralytics>=8.3

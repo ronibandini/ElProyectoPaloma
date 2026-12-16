@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El proyecto Paloma</title>
+<style>
+:root {
+  --g: #33ff66;
+  --d: #1f9d45;
+  --a: #ffb000;
+  --r: #ff5555;
+  --bg: #010701;
+  --glow: 0 0 6px rgba(51,255,102,.55);
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  min-width: 900px;
+  min-height: 650px;
+  padding: 8px;
+  background: var(--bg);
+  color: var(--g);
+  font-family: 'VT323','IBM Plex Mono','DejaVu Sans Mono','Courier New',monospace;
+  font-size: 14px;
+  line-height: 1.25;
+  text-shadow: var(--glow);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.12) 3px),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%);
+}
+header {
+  border: 3px double var(--g);
+  padding: 7px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+h1 { margin: 0; font-size: 22px; letter-spacing: .16em; font-weight: normal; }
+.credit { color: var(--a); text-align: right; white-space: nowrap; font-size: 12px; }
+main {
+  display: grid;
+  grid-template-columns: minmax(205px, 245px) 1fr;
+  gap: 12px;
+  min-height: 0;
+}
+aside { display: grid; grid-template-rows: repeat(5, auto); gap: 12px; min-height: 0; }
+.panel {
+  position: relative;
+  border: 2px double var(--g);
+  padding: 13px 9px 8px;
+  min-height: 0;
+  background: rgba(0,20,0,.25);
+}
+.panel > .title {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 0 8px;
+  color: var(--a);
+  background: var(--bg);
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+.field { display: flex; justify-content: space-between; gap: 8px; margin: 5px 0; }
+.field label { color: var(--d); }
+.value { text-align: right; }
+.green { color: var(--g); }
+.amber { color: var(--a); }
+.red { color: var(--r); }
+.muted { color: var(--d); }
+#cameraGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  min-height: 0;
+}
+.camera { display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+.cameraImage {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+  background: #000;
+  border: 1px solid var(--d);
+}
+.cameraHead, .cameraFoot { display: flex; justify-content: space-between; gap: 8px; }
+.cameraHead { color: var(--a); letter-spacing: .08em; }
+.cameraFoot { color: var(--d); font-size: 12px; }
+.camera.detected { border-color: var(--r); background: rgba(70,0,0,.28); box-shadow: 0 0 12px rgba(255,85,85,.55); }
+.camera.detected .cameraImage { border: 2px solid var(--r); box-shadow: 0 0 9px rgba(255,85,85,.45); }
+#statsPanel { display: flex; flex-direction: column; gap: 5px; }
+.statValue { color: var(--g); text-align: right; font-size: 16px; }
+#pigeonGraphic { margin: 7px auto 2px; color: var(--g); font-size: 12px; line-height: 1.05; white-space: pre; text-shadow: var(--glow); }
+#gasPanel.hazard #pigeonGraphic { color: var(--r); text-shadow: 0 0 8px rgba(255,85,85,.8); }
+#pigeonMessage { color: var(--d); text-align: center; letter-spacing: .08em; }
+#gasPanel.hazard #pigeonMessage { color: var(--r); animation: blink 1s steps(1) infinite; }
+.gasStatus { color: var(--a); letter-spacing: .06em; }
+.gasStatus.ready { color: var(--g); }
+.gasStatus.hazard { color: var(--r); }
+.gasReading { font-size: 17px; }
+.event { padding: 3px 0; border-bottom: 1px dotted #145b2a; color: var(--a); }
+.event .time { color: var(--d); }
+#latestImage { display: block; width: 100%; height: 112px; object-fit: contain; background: #000; border: 1px solid var(--d); margin: 3px 0 7px; }
+.latestMeta { color: var(--g); overflow-wrap: anywhere; }
+#terminal { overflow: auto; min-height: 100px; max-height: 230px; }
+.terminalLine { white-space: pre-wrap; padding: 2px 0; }
+button {
+  background: transparent;
+  color: var(--g);
+  border: 1px solid var(--g);
+  font: inherit;
+  padding: 4px 10px;
+  cursor: pointer;
+  text-shadow: var(--glow);
+}
+button:hover { background: var(--g); color: #000; text-shadow: none; }
+#cameraSwitch { width: 100%; margin-bottom: 10px; color: var(--a); border-color: var(--a); }
+#weatherValue { font-size: 18px; }
+#newsTitle { color: var(--a); line-height: 1.35; overflow-wrap: anywhere; }
+#newsTitle a { color: var(--a); }
+.widgetMeta { color: var(--d); font-size: 11px; margin-top: 5px; }
+.cursor { display: inline-block; width: .6em; height: 1em; background: var(--g); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 1050px) {
+  main { grid-template-columns: 190px 1fr; }
+  .credit { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>El proyecto Paloma<span class="cursor"></span></h1>
+  <div class="credit">V1.0 LattePanda Mu - Roni Bandini 12/26 GPL License</div>
+</header>
+
+<main>
+  <aside>
+    <section class="panel">
+      <span class="title">LATEST RECOGNITION</span>
+      <img id="latestImage" alt="Latest saved detection" hidden>
+      <div class="field"><label>IMAGES</label><span class="value latestMeta" id="latestImages">--</span></div>
+      <div id="latestEmpty" class="muted">Waiting for person or dog detection...</div>
+      <div class="field"><label>EVENT ID</label><span class="value latestMeta" id="latestId">--</span></div>
+      <div class="field"><label>CLASS</label><span class="value latestMeta" id="latestClass">--</span></div>
+      <div class="field"><label>TIME</label><span class="value latestMeta" id="latestTime">--</span></div>
+      <div class="field"><label>DISK FREE</label><span class="value green" id="diskFree">--</span></div>
+    </section>
+
+    <section class="panel" id="gasPanel">
+      <span class="title">GAS MONITOR · SEN0377</span>
+      <div class="field"><label>SENSOR</label><span class="value gasStatus" id="gasStatus">WAITING FOR CALIBRATION</span></div>
+      <div class="field"><label>CO / NO₂</label><span class="value gasReading"><span id="gasCo">-- ppm</span> &nbsp;·&nbsp; <span id="gasNo2">-- ppm</span></span></div>
+      <pre id="pigeonGraphic">  __
+<(o )___
+ /   /</pre>
+      <div id="pigeonMessage">AIR STATUS: WAITING</div>
+    </section>
+
+    <section class="panel" id="statsPanel">
+      <span class="title">ACCUMULATED STATISTICS</span>
+      <div class="field"><label>🧍 PERSON</label><span class="statValue" id="totalPeople">0</span></div>
+      <div class="field"><label>🐕 DOG</label><span class="statValue" id="totalDogs">0</span></div>
+    </section>
+
+    <section class="panel" id="weatherPanel">
+      <span class="title">BUENOS AIRES WEATHER</span>
+      <div class="field"><label>TEMPERATURE</label><span class="value" id="weatherValue">-- °C</span></div>
+      <div class="field"><label>RAIN</label><span class="value" id="rainValue">-- mm</span></div>
+      <div class="field"><label>RAIN CHANCE</label><span class="value" id="rainChance">-- %</span></div>
+      <div class="widgetMeta" id="weatherUpdated">Waiting for update</div>
+    </section>
+
+    <section class="panel" id="newsPanel">
+      <span class="title">CLARÍN · LO ÚLTIMO</span>
+      <div id="newsTitle">Waiting for headline...</div>
+      <div class="widgetMeta" id="newsUpdated">RSS refresh: 5 minutes</div>
+    </section>
+
+  </aside>
+
+  <section id="stage">
+    <button id="cameraSwitch" type="button" onclick="switchCameraGroup()">SWITCH TO CAMS 4–7</button>
+    <div id="cameraGrid">
+      <section class="panel camera" id="cameraPanel0"><span class="title">CAMERA 0</span><img class="cameraImage" id="image0" alt="Camera 0 snapshot"></section>
+      <section class="panel camera" id="cameraPanel1"><span class="title">CAMERA 1</span><img class="cameraImage" id="image1" alt="Camera 1 snapshot"></section>
+      <section class="panel camera" id="cameraPanel2"><span class="title">CAMERA 2</span><img class="cameraImage" id="image2" alt="Camera 2 snapshot"></section>
+      <section class="panel camera" id="cameraPanel3"><span class="title">CAMERA 3</span><img class="cameraImage" id="image3" alt="Camera 3 snapshot"></section>
+    </div>
+  </section>
+</main>
+
+
+<script>
+const cameraVersions = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
+let activeCameraGroup = 0;
+let latestImageId = 0;
+const livePigeon = String.raw`  __
+<(o )___
+ /   /`;
+const deadPigeon = String.raw`  ______
+<(x_x)___
+  /   /`;
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function renderLatestEvent(event) {
+  if (!event) return;
+
+  setText("latestId", event.id ? `#${event.id}` : "--");
+  setText("latestClass", (event.class || "--").toUpperCase());
+  setText("latestTime", event.timestamp ? event.timestamp.replace("T", " ").slice(0, 19) : "--");
+
+  const latestImage = document.getElementById("latestImage");
+  const latestEmpty = document.getElementById("latestEmpty");
+  if (event.id && event.image && latestImageId !== event.id) {
+    latestImage.src = `/detection-image/${event.id}_small.jpg?v=${event.id}`;
+    document.getElementById("latestImages").innerHTML = `<a href="/detection-image/${event.id}_small.jpg" target="_blank">SMALL</a> · ${event.fullImage ? `<a href="/detection-image/${event.id}_full.jpg" target="_blank">FULL RES</a>` : "FULL RES UNAVAILABLE"}`;
+    latestImage.hidden = false;
+    latestEmpty.hidden = true;
+    latestImageId = event.id;
+  } else if (!event.image) {
+    latestImage.hidden = true;
+    latestEmpty.textContent = "No saved image for this historical event.";
+    latestEmpty.hidden = false;
+  }
+}
+
+function renderGas(gas) {
+  if (!gas) return;
+  const statusElement = document.getElementById("gasStatus");
+  statusElement.textContent = gas.status === "ready" ? "Available" : gas.status === "unavailable" ? "Unavailable" : "Waiting for calibration";
+  statusElement.className = "value gasStatus";
+  if (gas.status === "ready") statusElement.classList.add(gas.hazard ? "hazard" : "ready");
+  if (gas.status === "unavailable") statusElement.classList.add("hazard");
+
+  setText("gasCo", gas.coPpm === null || gas.coPpm === undefined ? "-- ppm" : `${Number(gas.coPpm).toFixed(1)} ppm`);
+  setText("gasNo2", gas.no2Ppm === null || gas.no2Ppm === undefined ? "-- ppm" : `${Number(gas.no2Ppm).toFixed(2)} ppm`);
+  document.getElementById("gasPanel").classList.toggle("hazard", Boolean(gas.hazard));
+  setText("pigeonGraphic", gas.hazard ? deadPigeon : livePigeon);
+  setText("pigeonMessage", gas.hazard ? "GAS THRESHOLD EXCEEDED" : gas.status === "ready" ? "AIR STATUS: NORMAL" : "AIR STATUS: WAITING");
+}
+
+async function switchCameraGroup() {
+  const nextGroup = activeCameraGroup === 0 ? 1 : 0;
+  const response = await fetch(`/api/camera-group/${nextGroup}`, {method: "POST"});
+  if (!response.ok) {
+    console.error("Camera group switch failed:", await response.text());
+    return;
+  }
+  const result = await response.json();
+  activeCameraGroup = result.activeCameraGroup;
+  for (let slot = 0; slot < 4; slot++) {
+    cameraVersions[slot] = 0;
+    const panel = document.getElementById(`cameraPanel${slot}`);
+    const camNumber = result.activeCameraNumbers[slot];
+    panel.querySelector(".title").textContent = `CAMERA ${camNumber}`;
+    panel.classList.remove("detected");
+    document.getElementById(`image${slot}`).removeAttribute("src");
+  }
+  setText("cameraSwitch", activeCameraGroup === 0 ? "SWITCH TO CAMS 4–7" : "SWITCH TO CAMS 0–3");
+  pollState();
+}
+
+function renderWidgets(state) {
+  const weather = state.weather || {};
+  setText("weatherValue", weather.temperature === null || weather.temperature === undefined ? "-- °C" : `${Number(weather.temperature).toFixed(1)} °C`);
+  setText("rainValue", weather.rain === null || weather.rain === undefined ? "-- mm" : `${Number(weather.rain).toFixed(1)} mm`);
+  setText("rainChance", weather.precipitationProbability === null || weather.precipitationProbability === undefined ? "-- %" : `${weather.precipitationProbability} %`);
+  setText("weatherUpdated", weather.updated ? `Updated ${weather.updated.replace("T", " ").slice(11, 16)}` : weather.error ? "Weather unavailable" : "Waiting for update");
+
+  const news = state.news || {};
+  const newsElement = document.getElementById("newsTitle");
+  if (news.title && news.link) {
+    newsElement.innerHTML = `<a href="${escapeHtml(news.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(news.title)}</a>`;
+    setText("newsUpdated", news.updated ? `Updated ${news.updated.replace("T", " ").slice(11, 16)} · RSS` : "RSS refresh: 5 minutes");
+  } else if (news.error) {
+    setText("newsTitle", "News feed unavailable");
+  }
+}
+
+async function pollState() {
+  try {
+    const response = await fetch("/api/state", {cache: "no-store"});
+    const state = await response.json();
+    activeCameraGroup = Number(state.activeCameraGroup || 0);
+    const selectedCameras = state.activeCameraNumbers || [0, 1, 2, 3];
+    for (let slot = 0; slot < 4; slot++) {
+      const camNumber = selectedCameras[slot];
+      const camera = state.cameras[String(camNumber)] || {};
+      const panel = document.getElementById(`cameraPanel${slot}`);
+      const image = document.getElementById(`image${slot}`);
+      panel.querySelector(".title").textContent = `CAMERA ${camNumber}`;
+
+      if (camera.version && camera.version !== cameraVersions[slot]) {
+        image.src = `/snapshot/${camNumber}.jpg?v=${camera.version}`;
+        cameraVersions[slot] = camera.version;
+      }
+
+      const hasPerson = Boolean(camera.person);
+      const hasDog = Boolean(camera.dog);
+      const hasDetection = hasPerson || hasDog;
+      panel.classList.toggle("detected", hasDetection);
+
+
+    }
+
+    const newestEvent = state.latestEvent || (state.events.length ? state.events[0] : null);
+    if (newestEvent) renderLatestEvent(newestEvent);
+
+    const stats = state.stats || {};
+    setText("totalPeople", String(stats.totalPersonEvents || 0));
+    setText("totalDogs", String(stats.totalDogEvents || 0));
+    renderGas(state.gas);
+    renderWidgets(state);
+    setText("cameraSwitch", activeCameraGroup === 0 ? "SWITCH TO CAMS 4–7" : "SWITCH TO CAMS 0–3");
+
+    const diskFree = Number(state.diskFreeBytes || 0);
+    const diskFreeGb = (diskFree / (1024 ** 3)).toFixed(1);
+    setText("diskFree", `${diskFreeGb} GB`);
+  } catch (error) {
+    console.error("Dashboard polling failed:", error);
+  }
+}
+
+setInterval(pollState, 1000);
+pollState();
+</script>
+</body>
+</html>
